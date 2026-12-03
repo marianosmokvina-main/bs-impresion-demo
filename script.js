@@ -284,10 +284,18 @@
     }
   }
 
-  /* ---------- Botón flotante: se esconde en el cierre (ya tiene su botón) ---------- */
+  /* ---------- Botón flotante: aparece recién cuando el botón del inicio sale de la pantalla,
+     y se esconde en el cierre (que ya tiene su propio botón) ---------- */
   const flota = $('.wa-flota');
-  const zonaCierre = $('.cierre');
-  if ('IntersectionObserver' in window && flota && zonaCierre) {
-    new IntersectionObserver(([e]) => flota.classList.toggle('is-oculto', e.isIntersecting), { threshold: .25 }).observe(zonaCierre);
-  }
+  const zonas = { inicio: $('.hero__acciones'), cierre: $('.cierre') };
+  const visible = { inicio: true, cierre: false };
+  const actualizarFlota = () => flota.classList.toggle('is-oculto', visible.inicio || visible.cierre);
+  if (flota) actualizarFlota();
+  if ('IntersectionObserver' in window && flota) {
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => { visible[e.target === zonas.inicio ? 'inicio' : 'cierre'] = e.isIntersecting; });
+      actualizarFlota();
+    }, { threshold: [0, .25] });
+    Object.values(zonas).forEach((z) => z && io.observe(z));
+  } else if (flota) { visible.inicio = false; actualizarFlota(); }
 })();
